@@ -7,78 +7,87 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         :root {
-            --bg: #0B0E14; --surface: #151A24; --surface2: #1C2230; --border: #232A38;
-            --text: #E2E8F0; --muted: #94A3B8; --accent: #3B82F6;
-            --green: #10B981; --red: #EF4444; --yellow: #F59E0B; --purple: #8B5CF6;
+            --bg: #F6F7F9;
+            --surface: #FFFFFF;
+            --border: #E5E7EB;
+            --text: #111827;
+            --muted: #6B7280;
+            --accent: #2563EB;
+            --green: #16A34A;
+            --red: #DC2626;
+            --yellow: #D97706;
+            --purple: #7C3AED;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding: 20px; }
-        
-        /* HEADER */
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;}
-        .header h1 { font-size: 26px; font-weight: 800; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding: 24px; -webkit-font-smoothing: antialiased; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
         .header h1 span { color: var(--accent); }
-        .stats { display: flex; gap: 10px; flex-wrap: wrap;}
-        .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 10px 18px; border-radius: 12px; text-align: center; min-width: 90px; }
-        .stat-box .num { font-size: 22px; font-weight: 800; color: var(--accent); }
-        .stat-box .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+        .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 10px 18px; border-radius: 12px; text-align: center; min-width: 90px; box-shadow: var(--shadow); }
+        .stat-box .num { font-size: 22px; font-weight: 800; }
+        .stat-box .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
 
-        /* TOOLBAR */
-        .toolbar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
-        .search { flex: 1; padding: 12px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: #fff; font-size: 15px; outline: none; min-width: 220px;}
-        .search:focus { border-color: var(--accent); }
-        select.search { max-width: 180px; cursor: pointer; }
+        .toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .search { flex: 1; padding: 11px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 14px; outline: none; min-width: 220px; box-shadow: var(--shadow); }
+        .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        select.search { max-width: 170px; cursor: pointer; }
 
-        /* QUICK TABS */
-        .tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
-        .tab { padding: 8px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .tab:hover { border-color: var(--accent); color: #fff; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .tab { padding: 8px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; box-shadow: var(--shadow); }
+        .tab:hover { border-color: var(--accent); color: var(--text); }
         .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .tab.new.active { background: var(--accent); }
-        .tab.contacted.active { background: var(--yellow); border-color: var(--yellow); color: #000; }
-        .tab.replied.active { background: var(--green); border-color: var(--green); color: #000; }
-        .tab.rejected.active { background: var(--red); border-color: var(--red); }
+        .tab.contacted.active { background: var(--yellow); border-color: var(--yellow); color: #fff; }
+        .tab.replied.active { background: var(--green); border-color: var(--green); color: #fff; }
+        .tab.rejected.active { background: var(--red); border-color: var(--red); color: #fff; }
 
-        /* CITY CHIPS */
-        .city-chips { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-        .chip { padding: 6px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; font-size: 13px; color: var(--muted); cursor: pointer; transition: 0.2s; }
-        .chip:hover { border-color: var(--accent); }
-        .chip.active { background: rgba(59,130,246,0.2); border-color: var(--accent); color: #60A5FA; }
+        .chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+        .chips-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-right: 4px; }
+        .chip { padding: 6px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; font-size: 13px; color: var(--muted); cursor: pointer; transition: 0.15s; box-shadow: var(--shadow); }
+        .chip:hover { border-color: var(--accent); color: var(--text); }
+        .chip.active { background: rgba(37,99,235,0.1); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+        .chip .cnt { opacity: 0.6; margin-left: 3px; }
 
-        /* GRID */
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 15px; }
-        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; transition: 0.2s; display: flex; flex-direction: column; }
-        .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59,130,246,0.1); }
-        .card h3 { font-size: 17px; margin-bottom: 8px; color: #fff; line-height: 1.3; }
+        .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .checkbox-wrap { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+        .checkbox-wrap input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+        .counter { font-size: 13px; color: var(--muted); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; transition: 0.15s; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+        .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,0.1); }
+        .card h3 { font-size: 16px; margin-bottom: 8px; line-height: 1.3; }
         .meta { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-        .badge { font-size: 10px; padding: 3px 8px; border-radius: 5px; text-transform: uppercase; font-weight: 700; }
-        .badge.city { background: rgba(59,130,246,0.2); color: #60A5FA; }
-        .badge.niche { background: rgba(139,92,246,0.2); color: #A78BFA; }
-        .phone { font-size: 15px; color: var(--green); font-weight: 700; margin-bottom: 6px; }
+        .badge { font-size: 10px; padding: 3px 8px; border-radius: 5px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.3px; }
+        .badge.city { background: #E0F2FE; color: #0369A1; }
+        .badge.niche { background: #F3E8FF; color: #7E22CE; }
+        .badge.empty { background: #FEE2E2; color: #B91C1C; }
+        .phone { font-size: 15px; color: var(--green); font-weight: 700; margin-bottom: 5px; }
+        .phone.empty { color: var(--muted); font-weight: 500; font-size: 13px; }
         .address { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
-        
+
         .actions { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-        .btn { padding: 7px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s; }
-        .btn-map { background: #2A2E39; color: #fff; }
+        .btn { padding: 7px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 4px; transition: 0.15s; }
+        .btn-map { background: #F3F4F6; color: var(--text); border: 1px solid var(--border); }
         .btn-vk { background: #4C75A3; color: #fff; }
         .btn-wa { background: #25D366; color: #fff; }
         .btn-tg { background: #2AABEE; color: #fff; }
-        .btn-copy { background: var(--purple); color: #fff; width: 100%; justify-content: center; padding: 9px; font-size: 13px;}
-        .btn:hover { opacity: 0.85; transform: scale(1.02); }
-        
+        .btn-copy { background: var(--purple); color: #fff; width: 100%; justify-content: center; padding: 9px; font-size: 13px; }
+        .btn:hover { opacity: 0.85; }
+
         .status-row { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .status-select { background: #0A0B10; border: 1px solid var(--border); color: #fff; padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; outline: none; flex: 1; }
+        .status-select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; outline: none; flex: 1; }
         .status-select[data-status="new"] { border-color: var(--accent); }
         .status-select[data-status="contacted"] { border-color: var(--yellow); color: var(--yellow); }
         .status-select[data-status="replied"] { border-color: var(--green); color: var(--green); }
         .status-select[data-status="rejected"] { border-color: var(--red); color: var(--red); }
 
-        .loader { text-align: center; padding: 50px; color: var(--muted); font-size: 18px; grid-column: 1 / -1; }
-        .empty { text-align: center; padding: 40px; color: var(--muted); grid-column: 1 / -1; }
-        .counter { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+        .loader { text-align: center; padding: 50px; color: var(--muted); font-size: 17px; grid-column: 1 / -1; }
+        .empty-state { text-align: center; padding: 40px; color: var(--muted); grid-column: 1 / -1; }
 
-        /* TOAST */
-        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--green); color: #000; padding: 12px 24px; border-radius: 10px; font-weight: 700; transition: 0.3s; z-index: 1000; opacity: 0; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text); color: #fff; padding: 12px 24px; border-radius: 10px; font-weight: 600; font-size: 14px; transition: 0.3s; z-index: 1000; opacity: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
         .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
         @media (max-width: 600px) {
@@ -96,7 +105,7 @@
     <div class="header">
         <h1>Lead <span>CRM</span></h1>
         <div class="stats">
-            <div class="stat-box"><div class="num" id="statTotal">0</div><div class="lbl">Всего</div></div>
+            <div class="stat-box"><div class="num" id="statTotal" style="color:var(--accent)">0</div><div class="lbl">Всего</div></div>
             <div class="stat-box"><div class="num" id="statContacted" style="color:var(--yellow)">0</div><div class="lbl">Написал</div></div>
             <div class="stat-box"><div class="num" id="statReplied" style="color:var(--green)">0</div><div class="lbl">Ответили</div></div>
             <div class="stat-box"><div class="num" id="statRejected" style="color:var(--red)">0</div><div class="lbl">Отказ</div></div>
@@ -105,26 +114,29 @@
 
     <div class="toolbar">
         <input type="text" class="search" id="searchInput" placeholder="Поиск по названию, телефону или адресу..." oninput="renderCards()">
-        <select class="search" id="filterNiche" onchange="renderCards()">
-            <option value="all">Все ниши</option>
-        </select>
-        <select class="search" id="filterCity" onchange="renderCards()">
-            <option value="all">Все города</option>
-        </select>
-        <button class="btn btn-copy" style="width:auto; padding: 12px 18px;" onclick="exportFilteredCSV()">📥 Экспорт CSV</button>
+        <select class="search" id="filterCity" onchange="renderCards()"><option value="all">Все города</option></select>
+        <button class="btn btn-map" style="padding: 11px 16px; box-shadow: var(--shadow);" onclick="exportFilteredCSV()">📥 Экспорт CSV</button>
     </div>
 
     <div class="tabs" id="quickTabs">
         <div class="tab active" data-status="all" onclick="setQuickTab('all')">Все</div>
-        <div class="tab new" data-status="new" onclick="setQuickTab('new')">🆕 Новые</div>
+        <div class="tab" data-status="new" onclick="setQuickTab('new')">🆕 Новые</div>
         <div class="tab contacted" data-status="contacted" onclick="setQuickTab('contacted')">✉️ Написал</div>
         <div class="tab replied" data-status="replied" onclick="setQuickTab('replied')">✅ Ответили</div>
         <div class="tab rejected" data-status="rejected" onclick="setQuickTab('rejected')">❌ Отказ</div>
     </div>
 
-    <div class="city-chips" id="cityChips"></div>
+    <div class="chips-row" id="nicheChips"><span class="chips-label">Ниша:</span></div>
+    <div class="chips-row" id="cityChips"><span class="chips-label">Город:</span></div>
 
-    <div class="counter" id="counter">Загрузка...</div>
+    <div class="filter-bar">
+        <label class="checkbox-wrap">
+            <input type="checkbox" id="onlyContacts" checked onchange="renderCards()">
+            Только с контактами (скрыть пустые)
+        </label>
+        <div class="counter" id="counter">Загрузка...</div>
+    </div>
+
     <div class="grid" id="cardsContainer">
         <div class="loader">Загрузка базы...</div>
     </div>
@@ -135,14 +147,16 @@
         let allLeads = [];
         let localStatuses = JSON.parse(localStorage.getItem('leadStatuses')) || {};
         let quickStatus = 'all';
-        let activeCityChip = 'all';
+        let activeNiche = 'all';
+        let activeCity = 'all';
 
         async function loadLeads() {
             try {
                 const response = await fetch('leads.json');
                 if (!response.ok) throw new Error('Файл leads.json не найден');
                 allLeads = await response.json();
-                populateFilters();
+                populateSelects();
+                renderNicheChips();
                 renderCityChips();
                 renderCards();
                 updateStats();
@@ -151,35 +165,53 @@
             }
         }
 
-        function populateFilters() {
+        function populateSelects() {
             const cities = [...new Set(allLeads.map(l => l['Город']).filter(Boolean))].sort();
+            const select = document.getElementById('filterCity');
+            cities.forEach(c => { const opt = document.createElement('option'); opt.value = c; opt.textContent = c; select.appendChild(opt); });
+        }
+
+        function renderNicheChips() {
             const niches = [...new Set(allLeads.map(l => l['Ниша']).filter(Boolean))].sort();
-            const citySelect = document.getElementById('filterCity');
-            const nicheSelect = document.getElementById('filterNiche');
-            cities.forEach(c => { const opt = document.createElement('option'); opt.value = c; opt.textContent = c; citySelect.appendChild(opt); });
-            niches.forEach(n => { const opt = document.createElement('option'); opt.value = n; opt.textContent = n; nicheSelect.appendChild(opt); });
+            const container = document.getElementById('nicheChips');
+            container.innerHTML = `<span class="chips-label">Ниша:</span>`;
+            const allCount = allLeads.length;
+            const allChip = document.createElement('div');
+            allChip.className = 'chip' + (activeNiche === 'all' ? ' active' : '');
+            allChip.innerHTML = `Все <span class="cnt">(${allCount})</span>`;
+            allChip.onclick = () => setNiche('all');
+            container.appendChild(allChip);
+            niches.forEach(niche => {
+                const count = allLeads.filter(l => l['Ниша'] === niche).length;
+                const chip = document.createElement('div');
+                chip.className = 'chip' + (activeNiche === niche ? ' active' : '');
+                chip.innerHTML = `${escapeHtml(niche)} <span class="cnt">(${count})</span>`;
+                chip.onclick = () => setNiche(niche);
+                container.appendChild(chip);
+            });
         }
 
         function renderCityChips() {
             const cities = [...new Set(allLeads.map(l => l['Город']).filter(Boolean))].sort();
             const container = document.getElementById('cityChips');
-            container.innerHTML = `<div class="chip ${activeCityChip === 'all' ? 'active' : ''}" onclick="setCityChip('all')">Все города</div>`;
+            container.innerHTML = `<span class="chips-label">Город:</span>`;
+            const allChip = document.createElement('div');
+            allChip.className = 'chip' + (activeCity === 'all' ? ' active' : '');
+            allChip.innerHTML = `Все`;
+            allChip.onclick = () => setCity('all');
+            container.appendChild(allChip);
             cities.forEach(city => {
                 const count = allLeads.filter(l => l['Город'] === city).length;
                 const chip = document.createElement('div');
-                chip.className = 'chip' + (activeCityChip === city ? ' active' : '');
-                chip.innerHTML = `${city} <span style="opacity:0.6">(${count})</span>`;
-                chip.onclick = () => setCityChip(city);
+                chip.className = 'chip' + (activeCity === city ? ' active' : '');
+                chip.innerHTML = `${escapeHtml(city)} <span class="cnt">(${count})</span>`;
+                chip.onclick = () => setCity(city);
                 container.appendChild(chip);
             });
         }
 
-        function setCityChip(city) {
-            activeCityChip = city;
-            document.getElementById('filterCity').value = city === 'all' ? 'all' : city;
-            renderCityChips();
-            renderCards();
-        }
+        function setNiche(niche) { activeNiche = niche; renderNicheChips(); renderCards(); }
+        function setCity(city) { activeCity = city; document.getElementById('filterCity').value = city === 'all' ? 'all' : city; renderCityChips(); renderCards(); }
 
         function setQuickTab(status) {
             quickStatus = status;
@@ -193,6 +225,13 @@
             localStorage.setItem('leadStatuses', JSON.stringify(localStatuses));
             updateStats();
             renderCards();
+        }
+
+        function hasContacts(lead) {
+            return (lead['Телефон'] && lead['Телефон'] !== 'Нет телефона') ||
+                   (lead['ВК'] && lead['ВК'] !== 'Нет') ||
+                   (lead['WhatsApp'] && lead['WhatsApp'] !== 'Нет') ||
+                   (lead['Telegram'] && lead['Telegram'] !== 'Нет');
         }
 
         function updateStats() {
@@ -212,8 +251,8 @@
         function getFilteredLeads() {
             const search = document.getElementById('searchInput').value.toLowerCase();
             const filterCity = document.getElementById('filterCity').value;
-            const filterNiche = document.getElementById('filterNiche').value;
-            
+            const onlyContacts = document.getElementById('onlyContacts').checked;
+
             return allLeads.filter(lead => {
                 const name = (lead['Название'] || '').toLowerCase();
                 const address = (lead['Адрес'] || '').toLowerCase();
@@ -222,9 +261,11 @@
                 const niche = lead['Ниша'] || '';
                 const status = getStatus(lead['Название']);
 
+                if (activeNiche !== 'all' && niche !== activeNiche) return false;
                 if (filterCity !== 'all' && city !== filterCity) return false;
-                if (filterNiche !== 'all' && niche !== filterNiche) return false;
+                if (activeCity !== 'all' && city !== activeCity) return false;
                 if (quickStatus !== 'all' && status !== quickStatus) return false;
+                if (onlyContacts && !hasContacts(lead)) return false;
                 if (search && !name.includes(search) && !address.includes(search) && !phone.includes(search)) return false;
                 return true;
             });
@@ -243,18 +284,19 @@
             const lead = allLeads.find(l => l['Название'] === leadName);
             if (!lead) return;
             const text = getMessageTemplate(lead);
-            navigator.clipboard.writeText(text).then(() => {
-                showToast('Текст скопирован — вставь в чат');
-            }).catch(() => {
-                // Fallback
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                showToast('Текст скопирован');
-            });
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => showToast('Текст скопирован')).catch(() => fallbackCopy(text));
+            } else { fallbackCopy(text); }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Текст скопирован');
         }
 
         function showToast(msg) {
@@ -267,14 +309,11 @@
         function renderCards() {
             const container = document.getElementById('cardsContainer');
             const filtered = getFilteredLeads();
-            
             document.getElementById('counter').textContent = `Показано: ${filtered.length} из ${allLeads.length}`;
-            
             if (filtered.length === 0) {
-                container.innerHTML = '<div class="empty">Ничего не найдено. Измени фильтры.</div>';
+                container.innerHTML = '<div class="empty-state">Ничего не найдено. Измени фильтры.</div>';
                 return;
             }
-
             container.innerHTML = '';
             filtered.forEach(lead => {
                 const name = lead['Название'] || 'Без названия';
@@ -283,6 +322,7 @@
                 const city = lead['Город'] || '';
                 const niche = lead['Ниша'] || '';
                 const status = getStatus(name);
+                const contactsOk = hasContacts(lead);
 
                 const mapLink = lead['Ссылка'] || '#';
                 const vkLink = lead['ВК'] && lead['ВК'] !== 'Нет' ? lead['ВК'] : null;
@@ -296,8 +336,9 @@
                     <div class="meta">
                         ${city ? `<span class="badge city">${escapeHtml(city)}</span>` : ''}
                         ${niche ? `<span class="badge niche">${escapeHtml(niche)}</span>` : ''}
+                        ${!contactsOk ? `<span class="badge empty">⚠ Нет контактов</span>` : ''}
                     </div>
-                    <div class="phone">${escapeHtml(phone)}</div>
+                    <div class="phone ${phone === 'Нет телефона' ? 'empty' : ''}">${escapeHtml(phone)}</div>
                     <div class="address">${escapeHtml(address)}</div>
                     <div class="actions">
                         <a href="${mapLink}" target="_blank" class="btn btn-map">🗺 Карта</a>
@@ -328,15 +369,8 @@
             if (filtered.length === 0) { showToast('Нет данных для экспорта'); return; }
             const headers = ['Название','Город','Ниша','Телефон','ВК','WhatsApp','Telegram','Адрес','Ссылка','Статус'];
             const rows = filtered.map(l => [
-                l['Название'] || '',
-                l['Город'] || '',
-                l['Ниша'] || '',
-                l['Телефон'] || '',
-                l['ВК'] || '',
-                l['WhatsApp'] || '',
-                l['Telegram'] || '',
-                l['Адрес'] || '',
-                l['Ссылка'] || '',
+                l['Название'] || '', l['Город'] || '', l['Ниша'] || '', l['Телефон'] || '',
+                l['ВК'] || '', l['WhatsApp'] || '', l['Telegram'] || '', l['Адрес'] || '', l['Ссылка'] || '',
                 getStatus(l['Название'])
             ]);
             const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
