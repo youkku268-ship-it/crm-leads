@@ -3,193 +3,364 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lead Parser — сбор контактов с карт</title>
+    <title>esentyq parser — CRM</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
         :root {
-            --bg: #080B12;
-            --panel: #0E1420;
-            --panel2: #131B2B;
-            --border: #1E293B;
-            --border-hover: #334155;
-            --text: #E2E8F0;
-            --muted: #64748B;
-            --accent: #3B82F6;
-            --accent-glow: rgba(59,130,246,0.15);
-            --green: #10B981;
+            --bg: #09090C;
+            --panel: #121218;
+            --panel2: #181820;
+            --panel3: #20202A;
+            --border: #272732;
+            --border-hover: #3A3A48;
+            --text: #F2F2F5;
+            --muted: #8A8A98;
+            --yellow: #FFD426;
+            --yellow-dim: rgba(255, 212, 38, 0.12);
+            --yellow-border: rgba(255, 212, 38, 0.35);
+            --green: #22C55E;
             --red: #EF4444;
-            --yellow: #F59E0B;
-            --purple: #8B5CF6;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; height: 100vh; overflow: hidden; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Manrope', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
 
         .app { display: flex; height: 100vh; }
 
-        /* ЛЕВАЯ ПАНЕЛЬ */
-        .sidebar { width: 340px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
-        .sidebar::-webkit-scrollbar { width: 6px; }
-        .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-        
-        .sidebar-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-size: 18px; font-weight: 800; }
-        .logo span { color: var(--accent); }
-        .badge-ver { font-size: 10px; background: var(--panel2); color: var(--muted); padding: 3px 8px; border-radius: 6px; }
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 220px;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 18px 14px;
+            flex-shrink: 0;
+        }
+        .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; padding: 4px 8px 18px; }
+        .logo-dot { width: 10px; height: 10px; background: var(--yellow); border-radius: 50%; box-shadow: 0 0 12px var(--yellow); }
+        .logo span { color: var(--muted); font-weight: 500; }
 
-        .block { padding: 18px 20px; border-bottom: 1px solid var(--border); }
-        .block-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-        .block-title .num { width: 18px; height: 18px; background: var(--accent); color: #fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+        .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); padding: 12px 10px 6px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 10px; border-radius: 8px;
+            font-size: 13px; font-weight: 600; color: var(--muted);
+            cursor: pointer; transition: 0.15s; margin-bottom: 2px;
+        }
+        .nav-item:hover { background: var(--panel2); color: var(--text); }
+        .nav-item.active { background: var(--panel3); color: var(--text); }
+        .nav-item.active::before { content: ''; width: 3px; height: 14px; background: var(--yellow); border-radius: 2px; margin-left: -10px; margin-right: 7px; }
+        .nav-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 
-        .input { width: 100%; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; outline: none; margin-bottom: 10px; }
-        .input:focus { border-color: var(--accent); }
+        .sidebar-bottom { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+        .btn-yellow-full {
+            width: 100%; padding: 11px; background: var(--yellow); color: #000;
+            border: none; border-radius: 9px; font-weight: 800; font-size: 12px;
+            cursor: pointer; transition: 0.15s; text-align: center;
+        }
+        .btn-yellow-full:hover { filter: brightness(0.92); }
 
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .chip { padding: 5px 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; color: var(--muted); cursor: pointer; transition: 0.15s; user-select: none; }
-        .chip:hover { border-color: var(--accent); color: var(--text); }
-        .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-        .sources { display: flex; gap: 6px; margin-bottom: 10px; }
-        .source-btn { flex: 1; padding: 8px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; color: var(--muted); cursor: pointer; text-align: center; font-weight: 600; transition: 0.15s; }
-        .source-btn:hover { border-color: var(--accent); }
-        .source-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-        /* ПРАВАЯ ЧАСТЬ */
+        /* ===== MAIN ===== */
         .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-        
-        .topbar { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--panel); }
-        .topbar-left { display: flex; align-items: center; gap: 16px; }
-        .topbar h1 { font-size: 20px; font-weight: 800; }
-        .topbar h1 span { color: var(--accent); }
-        .topbar-right { display: flex; align-items: center; gap: 8px; }
 
-        .tabs { display: flex; gap: 4px; }
-        .tab { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.15s; border: 1px solid transparent; }
-        .tab:hover { color: var(--text); }
-        .tab.active { background: var(--accent); color: #fff; }
-        .tab.contacted.active { background: var(--yellow); color: #000; }
-        .tab.replied.active { background: var(--green); color: #000; }
-        .tab.rejected.active { background: var(--red); color: #fff; }
+        /* Topbar */
+        .topbar {
+            height: 64px; padding: 0 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; gap: 20px;
+            background: var(--bg);
+            flex-shrink: 0;
+        }
+        .topbar-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
+        .search-pill {
+            flex: 1; max-width: 560px;
+            display: flex; align-items: center; gap: 8px;
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 999px; padding: 8px 16px;
+        }
+        .search-pill input {
+            background: none; border: none; outline: none; color: var(--text);
+            font-family: inherit; font-size: 13px; width: 100%;
+        }
+        .search-pill input::placeholder { color: var(--muted); }
+        .search-pill svg { width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 2; flex-shrink: 0; }
 
-        .content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .btn-outline {
+            background: var(--panel); border: 1px solid var(--border); color: var(--text);
+            padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+            transition: 0.15s; font-family: inherit;
+        }
+        .btn-outline:hover { border-color: var(--yellow-border); color: var(--yellow); }
+
+        /* Content */
+        .content { flex: 1; overflow-y: auto; padding: 28px; }
         .content::-webkit-scrollbar { width: 8px; }
         .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-        .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .content-header .count { font-size: 13px; color: var(--muted); }
-        .content-header .count b { color: var(--text); }
+        /* Welcome */
+        .welcome { margin-bottom: 24px; }
+        .welcome h1 { font-size: 28px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.5px; }
+        .welcome p { font-size: 14px; color: var(--muted); }
 
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+        /* Stats row */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+        .stat-card {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 14px; padding: 16px 18px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .stat-card.highlight { border-color: var(--yellow-border); background: linear-gradient(180deg, rgba(255,212,38,0.06), rgba(255,212,38,0.01)); }
+        .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .stat-num { font-size: 26px; font-weight: 800; }
+        .stat-num.yellow { color: var(--yellow); }
+        .stat-sub { font-size: 11px; color: var(--muted); }
 
-        /* КАРТОЧКА */
-        .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: 0.15s; display: flex; flex-direction: column; }
+        /* Filters */
+        .filters-wrap {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 14px; padding: 16px 18px; margin-bottom: 22px;
+        }
+        .filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .filter-row:last-child { margin-bottom: 0; }
+        .filter-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; min-width: 74px; }
+        .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+        .chip {
+            padding: 5px 12px; background: var(--panel2); border: 1px solid var(--border);
+            border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted);
+            cursor: pointer; transition: 0.15s; user-select: none;
+        }
+        .chip:hover { border-color: var(--border-hover); color: var(--text); }
+        .chip.active { background: var(--yellow); border-color: var(--yellow); color: #000; }
+
+        .filters-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .checkbox-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
+        .checkbox-wrap input { width: 15px; height: 15px; accent-color: var(--yellow); cursor: pointer; }
+        .count-text { font-size: 12px; color: var(--muted); }
+        .count-text b { color: var(--yellow); }
+
+        /* Cards grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+
+        .card {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 14px; padding: 16px;
+            display: flex; flex-direction: column;
+            transition: 0.18s; position: relative;
+        }
         .card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
-        .card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
-        .card .meta { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
-        .badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 600; text-transform: uppercase; }
-        .badge.city { background: rgba(59,130,246,0.15); color: #93C5FD; }
-        .badge.niche { background: rgba(139,92,246,0.15); color: #C4B5FD; }
-        .badge.source { background: rgba(6,182,212,0.15); color: #67E8F9; }
-        .card .address { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
-        .card .phone { font-size: 14px; color: var(--green); font-weight: 700; margin-bottom: 10px; }
-        .card .phone.empty { color: var(--muted); font-weight: 400; font-size: 12px; }
+        .card.is-new { border-color: var(--yellow-border); }
+        .card.is-replied { border-color: rgba(34,197,94,0.4); }
+
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+        .card h3 { font-size: 15px; font-weight: 700; line-height: 1.3; }
+        .badge-no-site {
+            font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+            background: var(--yellow-dim); color: var(--yellow); border: 1px solid var(--yellow-border);
+            white-space: nowrap; text-transform: uppercase;
+        }
+
+        .card-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+        .badge { font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 600; background: var(--panel2); color: var(--muted); border: 1px solid var(--border); text-transform: uppercase; }
+        .badge.city { color: var(--text); }
+        .badge.source { color: var(--yellow); border-color: var(--yellow-border); background: var(--yellow-dim); }
+
+        .card-phone { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+        .card-phone.empty { color: var(--muted); font-weight: 500; font-size: 12px; }
+        .card-address { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; min-height: 16px; }
 
         .card-actions { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-        .btn { padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 4px; transition: 0.15s; }
-        .btn-map { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
-        .btn-vk { background: #4C75A3; color: #fff; }
-        .btn-wa { background: #25D366; color: #000; }
-        .btn-tg { background: #2AABEE; color: #fff; }
-        .btn-msg { background: var(--purple); color: #fff; width: 100%; justify-content: center; padding: 8px; font-size: 12px; margin-bottom: 8px; }
-        .btn:hover { opacity: 0.85; }
+        .btn-sm {
+            padding: 6px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
+            text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+            background: var(--panel2); color: var(--text); transition: 0.15s;
+            display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
+        }
+        .btn-sm:hover { border-color: var(--yellow-border); color: var(--yellow); }
 
-        .status-select { width: 100%; background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; outline: none; cursor: pointer; }
-        .status-select[data-status="contacted"] { border-color: var(--yellow); color: var(--yellow); }
-        .status-select[data-status="replied"] { border-color: var(--green); color: var(--green); }
-        .status-select[data-status="rejected"] { border-color: var(--red); color: var(--red); }
+        .btn-main-action {
+            width: 100%; padding: 9px; border-radius: 8px;
+            background: var(--yellow); color: #000; border: none;
+            font-weight: 800; font-size: 12px; cursor: pointer;
+            transition: 0.15s; margin-bottom: 10px; font-family: inherit;
+        }
+        .btn-main-action:hover { filter: brightness(0.92); }
 
-        .loader { text-align: center; padding: 60px; color: var(--muted); font-size: 15px; }
-        .empty { text-align: center; padding: 60px; color: var(--muted); font-size: 15px; }
+        .card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+        .status-select {
+            background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+            padding: 6px 10px; border-radius: 7px; font-size: 11px; font-weight: 600;
+            outline: none; cursor: pointer; font-family: inherit; flex: 1;
+        }
+        .status-select[data-status="contacted"] { border-color: rgba(255,212,38,0.4); color: var(--yellow); }
+        .status-select[data-status="replied"] { border-color: rgba(34,197,94,0.4); color: var(--green); }
+        .status-select[data-status="rejected"] { border-color: rgba(239,68,68,0.4); color: var(--red); }
 
-        /* МОДАЛКА */
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .loader { grid-column: 1 / -1; text-align: center; padding: 60px; color: var(--muted); font-size: 14px; }
+        .empty { grid-column: 1 / -1; text-align: center; padding: 60px; color: var(--muted); font-size: 14px; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px);
+            display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+        }
         .modal-overlay.active { display: flex; }
-        .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; }
-        .modal h2 { font-size: 18px; margin-bottom: 16px; }
-        .modal .company-name { color: var(--accent); font-size: 13px; margin-bottom: 16px; }
-        .modal textarea { width: 100%; height: 180px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; outline: none; resize: vertical; margin-bottom: 16px; }
-        .modal textarea:focus { border-color: var(--accent); }
+        .modal {
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: 16px; padding: 24px; max-width: 540px; width: 100%;
+            max-height: 90vh; overflow-y: auto; position: relative;
+        }
+        .modal h2 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+        .modal .company { color: var(--yellow); font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+        .modal textarea {
+            width: 100%; height: 190px; background: var(--panel2); border: 1px solid var(--border);
+            border-radius: 10px; padding: 14px; color: var(--text); font-family: inherit;
+            font-size: 13px; line-height: 1.5; outline: none; resize: vertical; margin-bottom: 16px;
+        }
+        .modal textarea:focus { border-color: var(--yellow-border); }
         .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .modal-actions .btn { padding: 10px 16px; font-size: 13px; }
-        .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; }
+        .modal-actions .btn-sm { padding: 9px 14px; font-size: 12px; }
+        .modal-close {
+            position: absolute; top: 14px; right: 16px; background: none; border: none;
+            color: var(--muted); font-size: 24px; cursor: pointer; line-height: 1;
+        }
         .modal-close:hover { color: var(--text); }
 
-        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text); color: var(--bg); padding: 12px 24px; border-radius: 10px; font-weight: 700; font-size: 14px; transition: 0.3s; z-index: 1100; opacity: 0; }
+        .toast {
+            position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--yellow); color: #000; padding: 11px 22px; border-radius: 10px;
+            font-weight: 800; font-size: 13px; transition: 0.3s; z-index: 1100; opacity: 0;
+        }
         .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-        @media (max-width: 900px) {
-            .app { flex-direction: column; }
-            .sidebar { width: 100%; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+        @media (max-width: 1100px) {
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 850px) {
+            .sidebar { display: none; }
+            .content { padding: 18px; }
+            .topbar { padding: 0 16px; }
+            .topbar-title { display: none; }
             .grid { grid-template-columns: 1fr; }
+            .welcome h1 { font-size: 22px; }
         }
     </style>
 </head>
 <body>
 
 <div class="app">
-    <!-- ЛЕВАЯ ПАНЕЛЬ -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
-        <div class="sidebar-header">
-            <div class="logo">Lead<span>Parser</span></div>
-            <div class="badge-ver">v1.0</div>
+        <div class="logo">
+            <div class="logo-dot"></div>
+            esentyq <span>parser</span>
         </div>
 
-        <div class="block">
-            <div class="block-title"><span class="num">1</span> Где искать</div>
-            <input type="text" class="input" id="citySearch" placeholder="Поиск города..." oninput="renderCityChips()">
-            <div class="chips" id="cityChips"></div>
+        <div class="nav-label">Рабочая система</div>
+        <div class="nav-item active" onclick="setView('all')">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Главная
+        </div>
+        <div class="nav-item" onclick="setQuickTab('new')">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Новые лиды
+        </div>
+        <div class="nav-item" onclick="setQuickTab('contacted')">
+            <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+            Написал
+        </div>
+        <div class="nav-item" onclick="setQuickTab('replied')">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Ответили
+        </div>
+        <div class="nav-item" onclick="setQuickTab('rejected')">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Отказ
         </div>
 
-        <div class="block">
-            <div class="block-title"><span class="num">2</span> Кого ищем</div>
-            <input type="text" class="input" id="nicheSearch" placeholder="Поиск ниши..." oninput="renderNicheChips()">
-            <div class="chips" id="nicheChips"></div>
+        <div class="nav-label">Инструменты</div>
+        <div class="nav-item" onclick="exportFilteredCSV()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Экспорт CSV
         </div>
 
-        <div class="block">
-            <div class="block-title"><span class="num">3</span> Источник</div>
-            <div class="sources" id="sourceChips"></div>
-        </div>
-
-        <div class="block">
-            <label class="checkbox-wrap" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;">
-                <input type="checkbox" id="onlyContacts" checked onchange="renderCards()" style="width:16px;height:16px;accent-color:var(--accent);">
-                Только с контактами
-            </label>
+        <div class="sidebar-bottom">
+            <button class="btn-yellow-full" onclick="setView('all');setQuickTab('all');setCity('all');setNiche('all')">Сбросить фильтры</button>
         </div>
     </aside>
 
-    <!-- ПРАВАЯ ЧАСТЬ -->
+    <!-- MAIN -->
     <main class="main">
         <div class="topbar">
-            <div class="topbar-left">
-                <h1>Lead <span>CRM</span></h1>
-                <div class="tabs" id="quickTabs">
-                    <div class="tab active" data-status="all" onclick="setQuickTab('all')">Все</div>
-                    <div class="tab" data-status="new" onclick="setQuickTab('new')">Новые</div>
-                    <div class="tab contacted" data-status="contacted" onclick="setQuickTab('contacted')">Написал</div>
-                    <div class="tab replied" data-status="replied" onclick="setQuickTab('replied')">Ответили</div>
-                    <div class="tab rejected" data-status="rejected" onclick="setQuickTab('rejected')">Отказ</div>
-                </div>
+            <div class="topbar-title">Лиды</div>
+            <div class="search-pill">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="Найти компанию, телефон или адрес..." oninput="renderCards()">
             </div>
             <div class="topbar-right">
-                <button class="btn btn-map" onclick="exportFilteredCSV()">📥 CSV</button>
+                <button class="btn-outline" onclick="exportFilteredCSV()">CSV</button>
             </div>
         </div>
 
         <div class="content">
-            <div class="content-header">
-                <div class="count" id="counter">Загрузка...</div>
+            <div class="welcome">
+                <h1>Лиды без сайтов</h1>
+                <p id="welcomeSub">Загрузка базы...</p>
             </div>
+
+            <div class="stats-row">
+                <div class="stat-card highlight">
+                    <div class="stat-label">Всего лидов</div>
+                    <div class="stat-num yellow" id="statTotal">0</div>
+                    <div class="stat-sub">в базе сейчас</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Новые</div>
+                    <div class="stat-num" id="statNew">0</div>
+                    <div class="stat-sub">ещё не писал</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Написал</div>
+                    <div class="stat-num" id="statContacted">0</div>
+                    <div class="stat-sub">ждут ответа</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Ответили</div>
+                    <div class="stat-num" id="statReplied" style="color: var(--green)">0</div>
+                    <div class="stat-sub">в диалоге</div>
+                </div>
+            </div>
+
+            <div class="filters-wrap">
+                <div class="filter-row">
+                    <div class="filter-label">Город</div>
+                    <div class="chips" id="cityChips"></div>
+                </div>
+                <div class="filter-row">
+                    <div class="filter-label">Ниша</div>
+                    <div class="chips" id="nicheChips"></div>
+                </div>
+                <div class="filter-row">
+                    <div class="filter-label">Источник</div>
+                    <div class="chips" id="sourceChips"></div>
+                </div>
+                <div class="filters-bottom">
+                    <label class="checkbox-wrap">
+                        <input type="checkbox" id="onlyContacts" checked onchange="renderCards()">
+                        Только с контактами
+                    </label>
+                    <div class="count-text" id="counter">Загрузка...</div>
+                </div>
+            </div>
+
             <div class="grid" id="cardsContainer">
                 <div class="loader">Загрузка базы...</div>
             </div>
@@ -197,18 +368,18 @@
     </main>
 </div>
 
-<!-- МОДАЛКА -->
+<!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-    <div class="modal" onclick="event.stopPropagation()" style="position:relative;">
+    <div class="modal" onclick="event.stopPropagation()">
         <button class="modal-close" onclick="closeModal()">&times;</button>
         <h2>Сообщение владельцу</h2>
-        <div class="company-name" id="modalCompany"></div>
+        <div class="company" id="modalCompany"></div>
         <textarea id="modalText"></textarea>
         <div class="modal-actions">
-            <button class="btn btn-msg" style="width:auto;margin:0;" onclick="copyModalText()">📋 Скопировать текст</button>
-            <a class="btn btn-wa" id="modalWa" target="_blank" style="display:none;">WhatsApp</a>
-            <a class="btn btn-tg" id="modalTg" target="_blank" style="display:none;">Telegram</a>
-            <a class="btn btn-vk" id="modalVk" target="_blank" style="display:none;">ВКонтакте</a>
+            <button class="btn-sm" style="background:var(--yellow);color:#000;border-color:var(--yellow);" onclick="copyModalText()">Скопировать текст</button>
+            <a class="btn-sm" id="modalWa" target="_blank" style="display:none;">WhatsApp</a>
+            <a class="btn-sm" id="modalTg" target="_blank" style="display:none;">Telegram</a>
+            <a class="btn-sm" id="modalVk" target="_blank" style="display:none;">ВКонтакте</a>
         </div>
     </div>
 </div>
@@ -232,77 +403,17 @@
             renderNicheChips();
             renderSourceChips();
             renderCards();
+            updateStats();
         } catch (e) {
-            document.getElementById('cardsContainer').innerHTML = `<div class="loader" style="color:var(--red)">Ошибка: ${e.message}</div>`;
+            document.getElementById('cardsContainer').innerHTML = `<div class="loader">Ошибка: ${e.message}</div>`;
         }
-    }
-
-    function renderCityChips() {
-        const search = (document.getElementById('citySearch').value || '').toLowerCase();
-        const cities = [...new Set(allLeads.map(l => l['Город']).filter(Boolean))].sort().filter(c => c.toLowerCase().includes(search));
-        const container = document.getElementById('cityChips');
-        container.innerHTML = '';
-        const allChip = document.createElement('div');
-        allChip.className = 'chip' + (activeCity === 'all' ? ' active' : '');
-        allChip.textContent = 'Все';
-        allChip.onclick = () => { activeCity = 'all'; renderCityChips(); renderCards(); };
-        container.appendChild(allChip);
-        cities.forEach(city => {
-            const chip = document.createElement('div');
-            chip.className = 'chip' + (activeCity === city ? ' active' : '');
-            chip.textContent = city;
-            chip.onclick = () => { activeCity = city; renderCityChips(); renderCards(); };
-            container.appendChild(chip);
-        });
-    }
-
-    function renderNicheChips() {
-        const search = (document.getElementById('nicheSearch').value || '').toLowerCase();
-        const niches = [...new Set(allLeads.map(l => l['Ниша']).filter(Boolean))].sort().filter(n => n.toLowerCase().includes(search));
-        const container = document.getElementById('nicheChips');
-        container.innerHTML = '';
-        const allChip = document.createElement('div');
-        allChip.className = 'chip' + (activeNiche === 'all' ? ' active' : '');
-        allChip.textContent = 'Все';
-        allChip.onclick = () => { activeNiche = 'all'; renderNicheChips(); renderCards(); };
-        container.appendChild(allChip);
-        niches.forEach(niche => {
-            const chip = document.createElement('div');
-            chip.className = 'chip' + (activeNiche === niche ? ' active' : '');
-            chip.textContent = niche;
-            chip.onclick = () => { activeNiche = niche; renderNicheChips(); renderCards(); };
-            container.appendChild(chip);
-        });
-    }
-
-    function renderSourceChips() {
-        const sources = [...new Set(allLeads.map(l => l['Источник']).filter(Boolean))].sort();
-        const container = document.getElementById('sourceChips');
-        container.innerHTML = '';
-        const allBtn = document.createElement('div');
-        allBtn.className = 'source-btn' + (activeSource === 'all' ? ' active' : '');
-        allBtn.textContent = 'Все';
-        allBtn.onclick = () => { activeSource = 'all'; renderSourceChips(); renderCards(); };
-        container.appendChild(allBtn);
-        sources.forEach(src => {
-            const btn = document.createElement('div');
-            btn.className = 'source-btn' + (activeSource === src ? ' active' : '');
-            btn.textContent = src;
-            btn.onclick = () => { activeSource = src; renderSourceChips(); renderCards(); };
-            container.appendChild(btn);
-        });
-    }
-
-    function setQuickTab(status) {
-        quickStatus = status;
-        document.querySelectorAll('#quickTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.status === status));
-        renderCards();
     }
 
     function getStatus(name) { return localStatuses[name] || 'new'; }
     function setStatus(name, st) {
         localStatuses[name] = st;
         localStorage.setItem('leadStatuses', JSON.stringify(localStatuses));
+        updateStats();
         renderCards();
     }
 
@@ -313,9 +424,95 @@
                (l['Telegram'] && l['Telegram'] !== 'Нет');
     }
 
+    function updateStats() {
+        const total = allLeads.length;
+        let n = 0, c = 0, r = 0;
+        allLeads.forEach(l => {
+            const s = getStatus(l['Название']);
+            if (s === 'new') n++;
+            if (s === 'contacted') c++;
+            if (s === 'replied') r++;
+        });
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statNew').textContent = n;
+        document.getElementById('statContacted').textContent = c;
+        document.getElementById('statReplied').textContent = r;
+        document.getElementById('welcomeSub').textContent = `В базе ${total} компаний без сайта. Выбирай нишу, город и пиши первым.`;
+    }
+
+    function renderCityChips() {
+        const cities = [...new Set(allLeads.map(l => l['Город']).filter(Boolean))].sort();
+        const container = document.getElementById('cityChips');
+        container.innerHTML = '';
+        const allChip = document.createElement('div');
+        allChip.className = 'chip' + (activeCity === 'all' ? ' active' : '');
+        allChip.textContent = 'Все';
+        allChip.onclick = () => setCity('all');
+        container.appendChild(allChip);
+        cities.forEach(city => {
+            const chip = document.createElement('div');
+            chip.className = 'chip' + (activeCity === city ? ' active' : '');
+            chip.textContent = city;
+            chip.onclick = () => setCity(city);
+            container.appendChild(chip);
+        });
+    }
+
+    function renderNicheChips() {
+        const niches = [...new Set(allLeads.map(l => l['Ниша']).filter(Boolean))].sort();
+        const container = document.getElementById('nicheChips');
+        container.innerHTML = '';
+        const allChip = document.createElement('div');
+        allChip.className = 'chip' + (activeNiche === 'all' ? ' active' : '');
+        allChip.textContent = 'Все';
+        allChip.onclick = () => setNiche('all');
+        container.appendChild(allChip);
+        niches.forEach(niche => {
+            const chip = document.createElement('div');
+            chip.className = 'chip' + (activeNiche === niche ? ' active' : '');
+            chip.textContent = niche;
+            chip.onclick = () => setNiche(niche);
+            container.appendChild(chip);
+        });
+    }
+
+    function renderSourceChips() {
+        const sources = [...new Set(allLeads.map(l => l['Источник']).filter(Boolean))].sort();
+        const container = document.getElementById('sourceChips');
+        container.innerHTML = '';
+        const allChip = document.createElement('div');
+        allChip.className = 'chip' + (activeSource === 'all' ? ' active' : '');
+        allChip.textContent = 'Все';
+        allChip.onclick = () => setSource('all');
+        container.appendChild(allChip);
+        sources.forEach(src => {
+            const chip = document.createElement('div');
+            chip.className = 'chip' + (activeSource === src ? ' active' : '');
+            chip.textContent = src;
+            chip.onclick = () => setSource(src);
+            container.appendChild(chip);
+        });
+    }
+
+    function setCity(c) { activeCity = c; renderCityChips(); renderCards(); }
+    function setNiche(n) { activeNiche = n; renderNicheChips(); renderCards(); }
+    function setSource(s) { activeSource = s; renderSourceChips(); renderCards(); }
+    function setQuickTab(s) {
+        quickStatus = s;
+        renderCards();
+    }
+    function setView() {
+        quickStatus = 'all';
+        renderCards();
+    }
+
     function getFiltered() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
         const onlyC = document.getElementById('onlyContacts').checked;
         return allLeads.filter(l => {
+            const name = (l['Название'] || '').toLowerCase();
+            const address = (l['Адрес'] || '').toLowerCase();
+            const phone = (l['Телефон'] || '').toLowerCase();
             const city = l['Город'] || '';
             const niche = l['Ниша'] || '';
             const src = l['Источник'] || '';
@@ -325,6 +522,7 @@
             if (activeSource !== 'all' && src !== activeSource) return false;
             if (quickStatus !== 'all' && st !== quickStatus) return false;
             if (onlyC && !hasContacts(l)) return false;
+            if (search && !name.includes(search) && !address.includes(search) && !phone.includes(search)) return false;
             return true;
         });
     }
@@ -380,7 +578,7 @@
         const filtered = getFiltered();
         document.getElementById('counter').innerHTML = `Найдено <b>${filtered.length}</b> из ${allLeads.length} организаций`;
         if (filtered.length === 0) {
-            container.innerHTML = '<div class="empty">Ничего не найдено. Измени фильтры слева.</div>';
+            container.innerHTML = '<div class="empty">Ничего не найдено. Измени фильтры.</div>';
             return;
         }
         container.innerHTML = '';
@@ -398,29 +596,34 @@
             const tg = l['Telegram'] && l['Telegram'] !== 'Нет' ? l['Telegram'] : null;
 
             const card = document.createElement('div');
-            card.className = 'card';
+            card.className = 'card' + (st === 'new' ? ' is-new' : '') + (st === 'replied' ? ' is-replied' : '');
             card.innerHTML = `
-                <h3>${escapeHtml(name)}</h3>
-                <div class="meta">
+                <div class="card-top">
+                    <h3>${escapeHtml(name)}</h3>
+                    <span class="badge-no-site">Нет сайта</span>
+                </div>
+                <div class="card-meta">
                     ${city ? `<span class="badge city">${escapeHtml(city)}</span>` : ''}
-                    ${niche ? `<span class="badge niche">${escapeHtml(niche)}</span>` : ''}
+                    ${niche ? `<span class="badge">${escapeHtml(niche)}</span>` : ''}
                     ${src ? `<span class="badge source">${escapeHtml(src)}</span>` : ''}
                 </div>
-                ${address ? `<div class="address">${escapeHtml(address)}</div>` : ''}
-                <div class="phone ${phone === 'Нет телефона' ? 'empty' : ''}">${escapeHtml(phone)}</div>
+                <div class="card-phone ${phone === 'Нет телефона' ? 'empty' : ''}">${escapeHtml(phone)}</div>
+                <div class="card-address">${escapeHtml(address || 'Адрес не указан')}</div>
                 <div class="card-actions">
-                    <a href="${map}" target="_blank" class="btn btn-map">🗺 Карта</a>
-                    ${vk ? `<a href="${vk}" target="_blank" class="btn btn-vk">VK</a>` : ''}
-                    ${wa ? `<a href="${wa}" target="_blank" class="btn btn-wa">WA</a>` : ''}
-                    ${tg ? `<a href="${tg}" target="_blank" class="btn btn-tg">TG</a>` : ''}
+                    <a href="${map}" target="_blank" class="btn-sm">Карта</a>
+                    ${vk ? `<a href="${vk}" target="_blank" class="btn-sm">VK</a>` : ''}
+                    ${wa ? `<a href="${wa}" target="_blank" class="btn-sm">WA</a>` : ''}
+                    ${tg ? `<a href="${tg}" target="_blank" class="btn-sm">TG</a>` : ''}
                 </div>
-                <button class="btn btn-msg" onclick="openModal('${name.replace(/'/g, "\\'")}')">💬 Сообщение</button>
-                <select class="status-select" data-status="${st}" onchange="setStatus('${name.replace(/'/g, "\\'")}', this.value)">
-                    <option value="new" ${st === 'new' ? 'selected' : ''}>Новый</option>
-                    <option value="contacted" ${st === 'contacted' ? 'selected' : ''}>Написал</option>
-                    <option value="replied" ${st === 'replied' ? 'selected' : ''}>Ответил</option>
-                    <option value="rejected" ${st === 'rejected' ? 'selected' : ''}>Отказ</option>
-                </select>
+                <button class="btn-main-action" onclick="openModal('${name.replace(/'/g, "\\'")}')">Написать первым</button>
+                <div class="card-bottom">
+                    <select class="status-select" data-status="${st}" onchange="setStatus('${name.replace(/'/g, "\\'")}', this.value)">
+                        <option value="new" ${st === 'new' ? 'selected' : ''}>Новый</option>
+                        <option value="contacted" ${st === 'contacted' ? 'selected' : ''}>Написал</option>
+                        <option value="replied" ${st === 'replied' ? 'selected' : ''}>Ответил</option>
+                        <option value="rejected" ${st === 'rejected' ? 'selected' : ''}>Отказ</option>
+                    </select>
+                </div>
             `;
             container.appendChild(card);
         });
