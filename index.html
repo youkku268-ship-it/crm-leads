@@ -32,7 +32,6 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
 
 .app { display:flex; height:100vh; }
 
-/* SIDEBAR */
 .sidebar {
   width:230px; background:var(--panel); border-right:1px solid var(--border);
   display:flex; flex-direction:column; padding:18px 14px; flex-shrink:0;
@@ -68,12 +67,10 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
 .btn-yellow-full:hover { filter:brightness(0.92); transform:translateY(-1px); box-shadow:0 4px 16px rgba(255,212,38,0.25); }
 .btn-yellow-full:active { transform:translateY(0) scale(0.98); }
 
-/* Ripple */
 .ripple { position:absolute; border-radius:50%; background:rgba(255,255,255,0.4); transform:scale(0); animation:rippleAnim 0.6s ease-out; pointer-events:none; }
 [data-theme="light"] .ripple { background:rgba(0,0,0,0.15); }
 @keyframes rippleAnim { to { transform:scale(2.5); opacity:0; } }
 
-/* MAIN */
 .main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
 
 .topbar {
@@ -269,7 +266,15 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
 @keyframes pulseText { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
 .empty { grid-column:1 / -1; text-align:center; padding:60px; color:var(--muted); font-size:14px; animation:fadeInUp 0.5s ease; }
 
-/* MODAL */
+.load-more-wrap { grid-column:1 / -1; text-align:center; padding:16px 0 24px; }
+.btn-more {
+  padding:12px 28px; border-radius:10px; background:var(--panel); border:1px solid var(--border);
+  color:var(--text); font-family:inherit; font-weight:700; font-size:13px; cursor:pointer;
+  transition:all 0.2s cubic-bezier(0.16,1,0.3,1);
+}
+.btn-more:hover { border-color:var(--yellow-border); color:var(--yellow); transform:translateY(-1px); }
+.btn-more:active { transform:scale(0.97); }
+
 .modal-overlay {
   position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px);
   display:none; align-items:center; justify-content:center; z-index:1000; padding:20px;
@@ -308,7 +313,6 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
 .modal-close:hover { color:var(--text); background:var(--panel2); transform:rotate(90deg); }
 .modal-close:active { transform:rotate(90deg) scale(0.9); }
 
-/* COMMAND PALETTE */
 .cmd-overlay {
   position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(8px);
   display:none; align-items:flex-start; justify-content:center; z-index:1100; padding:10vh 20px 20px;
@@ -343,7 +347,6 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
 .cmd-item .cmd-hint { font-size:11px; color:var(--muted); }
 .cmd-empty { padding:30px; text-align:center; color:var(--muted); font-size:13px; }
 
-/* TOAST */
 .toast {
   position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(100px);
   background:var(--yellow); color:#000; padding:11px 22px; border-radius:10px;
@@ -464,11 +467,11 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
         <div class="filter-row"><div class="filter-label">Источник</div><div class="chips" id="sourceChips"></div></div>
         <div class="filters-bottom">
           <div class="filters-left">
-            <label class="checkbox-wrap"><input type="checkbox" id="onlyContacts" checked onchange="renderCards()">Только с контактами</label>
-            <label class="checkbox-wrap"><input type="checkbox" id="followUpFilter" onchange="renderCards()">Пора напомнить (2+ дня)</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="onlyContacts" checked onchange="resetAndRender()">Только с контактами</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="followUpFilter" onchange="resetAndRender()">Пора напомнить (2+ дня)</label>
           </div>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <select class="sort-select" id="sortSelect" onchange="renderCards()">
+            <select class="sort-select" id="sortSelect" onchange="resetAndRender()">
               <option value="default">По умолчанию</option>
               <option value="name_asc">А-Я</option>
               <option value="name_desc">Я-А</option>
@@ -485,7 +488,6 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
   </main>
 </div>
 
-<!-- Сообщение -->
 <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
   <div class="modal" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeModal()">&times;</button>
@@ -502,10 +504,7 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
     </select>
     <textarea id="modalText"></textarea>
     <div class="modal-actions">
-      <button class="btn-sm" style="background:var(--yellow);color:#000;border-color:var(--yellow);" onclick="copyModalText()">
-        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-        Скопировать
-      </button>
+      <button class="btn-sm" style="background:var(--yellow);color:#000;border-color:var(--yellow);" onclick="copyModalText()">Скопировать</button>
       <a class="btn-sm btn-wa" id="modalWa" target="_blank" style="display:none;">WhatsApp</a>
       <a class="btn-sm btn-tg" id="modalTg" target="_blank" style="display:none;">Telegram</a>
       <a class="btn-sm btn-vk" id="modalVk" target="_blank" style="display:none;">VK</a>
@@ -513,7 +512,6 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
   </div>
 </div>
 
-<!-- Заметка -->
 <div class="modal-overlay" id="noteOverlay" onclick="closeNoteModal(event)">
   <div class="modal" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeNoteModal()">&times;</button>
@@ -527,7 +525,6 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
   </div>
 </div>
 
-<!-- О парсере -->
 <div class="modal-overlay" id="aboutOverlay" onclick="closeAboutModal(event)">
   <div class="modal" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeAboutModal()">&times;</button>
@@ -544,7 +541,6 @@ button, .chip, .nav-item, .card, .stat-card, a { will-change: transform; }
   </div>
 </div>
 
-<!-- Command Palette -->
 <div class="cmd-overlay" id="cmdOverlay" onclick="closeCmd(event)">
   <div class="cmd-box" onclick="event.stopPropagation()">
     <div class="cmd-input-wrap">
@@ -568,6 +564,9 @@ let activeNiche = 'all';
 let activeSource = 'all';
 let currentModalLead = null;
 
+let renderLimit = 40;
+const RENDER_STEP = 40;
+
 const THEME_KEY = 'esentyq_theme';
 if (localStorage.getItem(THEME_KEY) === 'light') document.documentElement.setAttribute('data-theme', 'light');
 
@@ -589,9 +588,8 @@ function toggleTheme() {
   showToast(next === 'light' ? 'Светлая тема' : 'Тёмная тема');
 }
 
-// Ripple
 document.addEventListener('click', (e) => {
-  const btn = e.target.closest('button, .chip, .nav-item, .btn-sm, .stat-card');
+  const btn = e.target.closest('button, .chip, .nav-item, .btn-sm, .stat-card, .btn-more');
   if (!btn) return;
   const rect = btn.getBoundingClientRect();
   const size = Math.max(rect.width, rect.height);
@@ -610,7 +608,7 @@ async function loadLeads(isManual=false) {
     if (!res.ok) throw new Error('leads.json не найден');
     allLeads = await res.json();
     renderCityChips(); renderNicheChips(); renderSourceChips();
-    renderCards(); updateStats();
+    resetAndRender(); updateStats();
     if (isManual) showToast('Данные обновлены');
   } catch (e) {
     document.getElementById('cardsContainer').innerHTML = `<div class="loader">Ошибка: ${e.message}</div>`;
@@ -707,23 +705,25 @@ function renderSourceChips() {
   });
 }
 
-function setCity(c) { activeCity = c; renderCityChips(); renderCards(); }
-function setNiche(n) { activeNiche = n; renderNicheChips(); renderCards(); }
-function setSource(s) { activeSource = s; renderSourceChips(); renderCards(); }
+function setCity(c) { activeCity = c; renderCityChips(); resetAndRender(); }
+function setNiche(n) { activeNiche = n; renderNicheChips(); resetAndRender(); }
+function setSource(s) { activeSource = s; renderSourceChips(); resetAndRender(); }
 
 function setQuickTab(s) {
   quickStatus = s;
   document.querySelectorAll('.nav-item[data-tab]').forEach(el => {
     el.classList.toggle('active', el.dataset.tab === s);
   });
-  renderCards();
+  resetAndRender();
 }
+function resetAndRender() { renderLimit = 40; renderCards(); }
+
 function resetAll() {
   quickStatus='all'; activeCity='all'; activeNiche='all'; activeSource='all';
   document.getElementById('onlyContacts').checked = true;
   document.getElementById('followUpFilter').checked = false;
   document.getElementById('sortSelect').value = 'default';
-  setQuickTab('all'); renderCityChips(); renderNicheChips(); renderSourceChips(); renderCards();
+  setQuickTab('all'); renderCityChips(); renderNicheChips(); renderSourceChips(); resetAndRender();
   showToast('Фильтры сброшены');
 }
 
@@ -861,7 +861,8 @@ function renderCards() {
   document.getElementById('counter').innerHTML = `Найдено <b>${f.length}</b> из ${allLeads.length} организаций`;
   if (f.length === 0) { c.innerHTML = '<div class="empty">Ничего не найдено. Измени фильтры.</div>'; return; }
   c.innerHTML = '';
-  f.forEach((l, index) => {
+  const shown = f.slice(0, renderLimit);
+  shown.forEach((l, index) => {
     const name = l['Название'] || 'Без названия';
     const phone = l['Телефон'] || 'Нет телефона';
     const city = l['Город'] || '', niche = l['Ниша'] || '', src = l['Источник'] || '', address = l['Адрес'] || '';
@@ -878,7 +879,7 @@ function renderCards() {
     }
     const card = document.createElement('div');
     card.className = 'card' + (st === 'new' ? ' is-new' : '') + (st === 'replied' ? ' is-replied' : '');
-    card.style.animationDelay = Math.min(index * 0.03, 0.5) + 's';
+    card.style.animationDelay = index < 12 ? Math.min(index * 0.04, 0.3) + 's' : '0s';
     card.innerHTML = `
       <div class="card-top"><h3>${esc(name)}</h3><span class="badge-no-site">Нет сайта</span></div>
       <div class="card-meta">
@@ -912,10 +913,23 @@ function renderCards() {
     `;
     c.appendChild(card);
   });
+
   c.querySelectorAll('.btn-main-action').forEach(b => b.addEventListener('click', () => openModal(b.dataset.name)));
   c.querySelectorAll('.btn-note').forEach(b => b.addEventListener('click', () => openNoteModal(b.dataset.name)));
   c.querySelectorAll('.status-select').forEach(s => s.addEventListener('change', () => setStatus(s.dataset.name, s.value)));
   c.querySelectorAll('.copy-phone').forEach(b => b.addEventListener('click', () => copyPhone(b.dataset.phone)));
+
+  if (f.length > renderLimit) {
+    const wrap = document.createElement('div');
+    wrap.className = 'load-more-wrap';
+    const left = f.length - renderLimit;
+    wrap.innerHTML = `<button class="btn-more" id="loadMoreBtn">Показать ещё ${Math.min(RENDER_STEP, left)} (осталось ${left})</button>`;
+    c.appendChild(wrap);
+    document.getElementById('loadMoreBtn').addEventListener('click', () => {
+      renderLimit += RENDER_STEP;
+      renderCards();
+    });
+  }
 }
 
 function pluralDays(n) {
@@ -939,7 +953,6 @@ function exportFilteredCSV() {
   showToast(`Экспортировано ${f.length}`);
 }
 
-// ===== COMMAND PALETTE =====
 let cmdItems = [];
 let cmdIndex = 0;
 
@@ -958,7 +971,6 @@ function buildCmdItems(query) {
   const q = query.toLowerCase().trim();
   const items = [];
 
-  // Команды
   if (!q || q.startsWith('/') || 'статистика stats'.includes(q)) {
     items.push({ icon:'📊', title:'/stats — статистика по базе', hint:'показать сводку', action: () => { closeCmd(); showStatsCmd(); } });
   }
@@ -978,7 +990,6 @@ function buildCmdItems(query) {
     items.push({ icon:'❓', title:'/help — показать команды', hint:'список команд', action: () => { closeCmd(); showHelpCmd(); } });
   }
 
-  // Города
   const cities = [...new Set(allLeads.map(l => l['Город']).filter(Boolean))].sort();
   cities.forEach(city => {
     if (!q || city.toLowerCase().includes(q) || `город ${city}`.toLowerCase().includes(q)) {
@@ -987,7 +998,6 @@ function buildCmdItems(query) {
     }
   });
 
-  // Ниши
   const niches = [...new Set(allLeads.map(l => l['Ниша']).filter(Boolean))].sort();
   niches.forEach(niche => {
     if (!q || niche.toLowerCase().includes(q)) {
@@ -996,7 +1006,6 @@ function buildCmdItems(query) {
     }
   });
 
-  // Компании
   if (q.length >= 2) {
     allLeads.filter(l => (l['Название']||'').toLowerCase().includes(q)).slice(0, 5).forEach(l => {
       items.push({ icon:'🏢', title:l['Название'], hint:`${l['Город']} · ${l['Ниша']}`, action: () => { closeCmd(); openModal(l['Название']); } });
